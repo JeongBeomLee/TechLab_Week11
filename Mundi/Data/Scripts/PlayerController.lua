@@ -115,6 +115,22 @@ function SetupAnimationStateMachine()
     StateMachine:AddTransitionByName(STATE_WALKING, STATE_WALKING_BACKWARDS, 0.2)
     StateMachine:AddTransitionByName(STATE_WALKING_BACKWARDS, STATE_WALKING, 0.2)
 
+    -- Walking Backwards <-> Running
+    StateMachine:AddTransitionByName(STATE_WALKING_BACKWARDS, STATE_RUNNING, 0.2)
+    StateMachine:AddTransitionByName(STATE_RUNNING, STATE_WALKING_BACKWARDS, 0.2)
+
+    -- Walking Backwards <-> Strafing (Walking)
+    StateMachine:AddTransitionByName(STATE_WALKING_BACKWARDS, STATE_STRAFE_LEFT_WALK, 0.2)
+    StateMachine:AddTransitionByName(STATE_STRAFE_LEFT_WALK, STATE_WALKING_BACKWARDS, 0.2)
+    StateMachine:AddTransitionByName(STATE_WALKING_BACKWARDS, STATE_STRAFE_RIGHT_WALK, 0.2)
+    StateMachine:AddTransitionByName(STATE_STRAFE_RIGHT_WALK, STATE_WALKING_BACKWARDS, 0.2)
+
+    -- Walking Backwards <-> Strafing (Running)
+    StateMachine:AddTransitionByName(STATE_WALKING_BACKWARDS, STATE_STRAFE_LEFT, 0.2)
+    StateMachine:AddTransitionByName(STATE_STRAFE_LEFT, STATE_WALKING_BACKWARDS, 0.2)
+    StateMachine:AddTransitionByName(STATE_WALKING_BACKWARDS, STATE_STRAFE_RIGHT, 0.2)
+    StateMachine:AddTransitionByName(STATE_STRAFE_RIGHT, STATE_WALKING_BACKWARDS, 0.2)
+
     -- Idle <-> Strafing (Walking)
     StateMachine:AddTransitionByName(STATE_IDLE, STATE_STRAFE_LEFT_WALK, 0.2)
     StateMachine:AddTransitionByName(STATE_STRAFE_LEFT_WALK, STATE_IDLE, 0.2)

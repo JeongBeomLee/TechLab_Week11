@@ -30,6 +30,7 @@
 #include "LuaManager.h"
 #include "ShapeComponent.h"
 #include "PlayerCameraManager.h"
+#include "PlayerController.h"
 #include "Hash.h"
 
 IMPLEMENT_CLASS(UWorld)
@@ -303,7 +304,11 @@ UWorld* UWorld::DuplicateWorldForPIE(UWorld* InEditorWorld)
 
 	FWorldContext PIEWorldContext = FWorldContext(PIEWorld, EWorldType::Game);
 	GEngine.AddWorldContext(PIEWorldContext);
-	
+
+	// PIE 월드에 PlayerController 생성
+	APlayerController* NewPlayerController = PIEWorld->SpawnActor<APlayerController>();
+	PIEWorld->SetPlayerController(NewPlayerController);
+
 	const TArray<AActor*>& SourceActors = InEditorWorld->GetLevel()->GetActors();
 	for (AActor* SourceActor : SourceActors)
 	{
@@ -319,15 +324,6 @@ UWorld* UWorld::DuplicateWorldForPIE(UWorld* InEditorWorld)
 		{
 			UE_LOG("Duplicate failed: NewActor is nullptr");
 			continue;
-		}
-
-		// PlayerCameraManager 복사
-		if (InEditorWorld->PlayerCameraManager == SourceActor)
-		{
-			if (APlayerCameraManager* NewPlayerCameraManager = Cast<APlayerCameraManager>(NewActor))
-			{
-				PIEWorld->PlayerCameraManager = NewPlayerCameraManager;
-			}
 		}
 
 		PIEWorld->AddActorToLevel(NewActor);
@@ -481,7 +477,7 @@ void UWorld::SetLevel(std::unique_ptr<ULevel> InLevel)
     // Make UI/selection safe before destroying previous actors
     if (SelectionMgr) SelectionMgr->ClearSelection();
 
-	PlayerCameraManager = nullptr;
+	PlayerController = nullptr;
 
     // Cleanup current
     if (Level)
@@ -517,17 +513,6 @@ void UWorld::SetLevel(std::unique_ptr<ULevel> InLevel)
 }
         }
     }
-
-	// 씬에서 PCM 검색
-	this->PlayerCameraManager = FindActor<APlayerCameraManager>();
-
-	// 씬에서 APCM을 찾지 못했다면, 비상용으로 새로 생성
-	if (this->PlayerCameraManager == nullptr)
-	{
-		AActor* NewPlayerCameraManager = SpawnActor(APlayerCameraManager::StaticClass());
-		this->PlayerCameraManager = Cast<APlayerCameraManager>(NewPlayerCameraManager);
-		UE_LOG("[info] 씬에서 APlayerCameraManager를 찾지 못해, 비어있는 인스턴스를 새로 생성합니다.");
-	}
 
     // Clean any dangling selection references just in case
     if (SelectionMgr)

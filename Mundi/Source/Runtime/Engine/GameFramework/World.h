@@ -27,6 +27,7 @@ class BVHierachy;
 class UStaticMesh;
 class FOcclusionCullingManagerCPU;
 class APlayerCameraManager;
+class APlayerController;
 
 struct FTransform;
 struct FSceneCompData;
@@ -100,8 +101,8 @@ public:
     ACameraActor* GetEditorCameraActor() { return MainEditorCameraActor; }
     void SetEditorCameraActor(ACameraActor* InCamera);
 
-    void SetPlayerCameraManager(APlayerCameraManager* InPlayerCameraManager) {  PlayerCameraManager = InPlayerCameraManager; };
-    APlayerCameraManager* GetPlayerCameraManager() { return PlayerCameraManager; };
+    void SetPlayerController(APlayerController* InPlayerController) { PlayerController = InPlayerController; }
+    APlayerController* GetPlayerController() { return PlayerController; }
 
     // Per-world render settings
     URenderSettings& GetRenderSettings() { return RenderSettings; }
@@ -146,7 +147,7 @@ private:
     ACameraActor* MainEditorCameraActor = nullptr;  // 첫번째 뷰포트 용 에디터 카메라
     AGridActor* GridActor = nullptr;
     AGizmoActor* GizmoActor = nullptr;
-    APlayerCameraManager* PlayerCameraManager;
+    APlayerController* PlayerController = nullptr;
 
     /** === 레벨 컨테이너 === */
     std::unique_ptr<ULevel> Level;
