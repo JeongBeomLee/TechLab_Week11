@@ -230,7 +230,7 @@ inline T* UWorld::FindActor()
 
     for (AActor* Actor : Level->GetActors())
     {
-        if (Actor && !Actor->IsPendingDestroy() &&Actor->IsA(TypeClass))
+        if (Actor && !Actor->IsPendingDestroy() && Actor->IsA(TypeClass))
         {
             // 찾은 액터를 T* 타입으로 캐스팅하여 반환합니다.
             // (IsA를 통과했으므로 Cast는 안전함)

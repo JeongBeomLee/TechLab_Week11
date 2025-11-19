@@ -31,6 +31,7 @@
 #include "ShapeComponent.h"
 #include "PlayerCameraManager.h"
 #include "PlayerController.h"
+#include "Character.h"
 #include "Hash.h"
 
 IMPLEMENT_CLASS(UWorld)
@@ -327,6 +328,24 @@ UWorld* UWorld::DuplicateWorldForPIE(UWorld* InEditorWorld)
 		}
 
 		PIEWorld->AddActorToLevel(NewActor);
+	}
+
+	// PIE 시작 시 레벨에서 Character를 찾아서 자동 빙의
+	ACharacter* CharacterToSpawn = PIEWorld->FindActor<ACharacter>();
+	if (CharacterToSpawn && NewPlayerController)
+	{
+		NewPlayerController->Possess(CharacterToSpawn);
+		UE_LOG("[info] PIE 모드: PlayerController가 Character에 자동 빙의했습니다.");
+	}
+
+	// 모든 액터의 BeginPlay 호출
+	const TArray<AActor*>& PIEActors = PIEWorld->GetLevel()->GetActors();
+	for (AActor* Actor : PIEActors)
+	{
+		if (Actor)
+		{
+			Actor->BeginPlay();
+		}
 	}
 
 	return PIEWorld;
