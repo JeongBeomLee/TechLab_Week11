@@ -6,6 +6,7 @@
 #include "CameraActor.h"
 #include "CameraComponent.h"
 #include "PlayerCameraManager.h"
+#include "PlayerController.h"
 #include <tuple>
 
 sol::object MakeCompProxy(sol::state_view SolState, void* Instance, UClass* Class) {
@@ -245,7 +246,13 @@ FLuaManager::FLuaManager()
             {
                 return nullptr;
             }
-            return GWorld->GetPlayerCameraManager()->GetViewCamera();
+            // PlayerController를 통해 PlayerCameraManager에 접근
+            APlayerController* PlayerController = GWorld->GetPlayerController();
+            if (PlayerController && PlayerController->GetPlayerCameraManager())
+            {
+                return PlayerController->GetPlayerCameraManager()->GetViewCamera();
+            }
+            return nullptr;
         }
     );
     SharedLib.set_function("GetCameraManager",
@@ -255,7 +262,13 @@ FLuaManager::FLuaManager()
             {
                 return nullptr;
             }
-            return GWorld->GetPlayerCameraManager();
+            // PlayerController를 통해 PlayerCameraManager에 접근
+            APlayerController* PlayerController = GWorld->GetPlayerController();
+            if (PlayerController)
+            {
+                return PlayerController->GetPlayerCameraManager();
+            }
+            return nullptr;
         }
     );
     SharedLib.set_function("SetPlayerForward",

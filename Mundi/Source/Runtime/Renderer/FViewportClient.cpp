@@ -17,6 +17,7 @@
 #include "SceneView.h"
 #include "SlateManager.h"
 #include "D3D11RHI.h"
+#include "PlayerController.h"
 
 // 언리얼 방식: 모든 직교 뷰포트가 하나의 3D 위치를 공유
 FVector FViewportClient::CameraAddPosition{};
@@ -112,7 +113,13 @@ void FViewportClient::Draw(FViewport* Viewport)
 	// PIE 중 렌더 호출
 	if (World->bPie)
 	{
-		APlayerCameraManager* PlayerCameraManager = World->GetPlayerCameraManager();
+		// PlayerController를 통해 PlayerCameraManager에 접근
+		APlayerCameraManager* PlayerCameraManager = nullptr;
+		if (APlayerController* PlayerController = World->GetPlayerController())
+		{
+			PlayerCameraManager = PlayerController->GetPlayerCameraManager();
+		}
+
 		if (PlayerCameraManager)
 		{
 			PlayerCameraManager->CacheViewport(Viewport);	// 한프레임 지연 있고, 단일 뷰포트만 지원 (일단 이렇게 처리)

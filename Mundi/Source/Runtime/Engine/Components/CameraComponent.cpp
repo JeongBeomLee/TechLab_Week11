@@ -3,6 +3,7 @@
 #include "FViewport.h"
 #include "PlayerCameraManager.h"
 #include "StaticMeshComponent.h"
+#include "PlayerController.h"
 
 extern float CLIENTWIDTH;
 extern float CLIENTHEIGHT;
@@ -36,10 +37,14 @@ void UCameraComponent::OnRegister(UWorld* InWorld)
 
     if (InWorld)
     {
-        if (APlayerCameraManager* PlayerCameraManager = InWorld->GetPlayerCameraManager())
+        // PlayerController를 통해 PlayerCameraManager에 접근
+        if (APlayerController* PlayerController = InWorld->GetPlayerController())
         {
-            // 만약 현재 월드에 카메라가 없었으면 이 카메라가 View로 등록됨
-            PlayerCameraManager->RegisterView(this);
+            if (APlayerCameraManager* PlayerCameraManager = PlayerController->GetPlayerCameraManager())
+            {
+                // 만약 현재 월드에 카메라가 없었으면 이 카메라가 View로 등록됨
+                PlayerCameraManager->RegisterView(this);
+            }
         }
 
         // Create Direction Gizmo if not already created
@@ -61,10 +66,14 @@ void UCameraComponent::OnUnregister()
 {
     if (UWorld* World = GetWorld())
     {
-        if (APlayerCameraManager* PlayerCameraManager = World->GetPlayerCameraManager())
+        // PlayerController를 통해 PlayerCameraManager에 접근
+        if (APlayerController* PlayerController = World->GetPlayerController())
         {
-            // 만약 이 카메라를 뷰로 사용 중이었다면 해제
-            PlayerCameraManager->UnregisterView(this);
+            if (APlayerCameraManager* PlayerCameraManager = PlayerController->GetPlayerCameraManager())
+            {
+                // 만약 이 카메라를 뷰로 사용 중이었다면 해제
+                PlayerCameraManager->UnregisterView(this);
+            }
         }
     }
 

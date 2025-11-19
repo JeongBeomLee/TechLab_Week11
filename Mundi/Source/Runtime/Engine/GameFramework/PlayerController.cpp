@@ -1,4 +1,4 @@
-// ────────────────────────────────────────────────────────────────────────────
+﻿// ────────────────────────────────────────────────────────────────────────────
 // PlayerController.cpp
 // 플레이어 입력 처리 Controller 구현
 // ────────────────────────────────────────────────────────────────────────────
@@ -9,6 +9,7 @@
 #include "InputManager.h"
 #include "PlayerCameraManager.h"
 #include "CameraComponent.h"
+#include "SpringArmComponent.h"
 #include "World.h"
 
 APlayerController::APlayerController()
@@ -85,9 +86,42 @@ void APlayerController::OnPossess(APawn* InPawn)
 			PlayerCameraManager = World->SpawnActor<APlayerCameraManager>();
 		}
 
-		// TODO: Pawn의 CameraComponent를 찾아서 PlayerCameraManager에 설정
-		// Week11에서는 SetViewCamera(UCameraComponent*)를 사용
-		// 2단계에서 Pawn 구현 후 활성화
+		// Pawn의 CameraComponent를 찾아서 PlayerCameraManager에 설정
+		if (PlayerCameraManager)
+		{
+			UCameraComponent* CameraComp = nullptr;
+
+			// 먼저 SpringArmComponent를 찾아서 그 자식으로 CameraComponent 검색
+			UActorComponent* SpringArmComp = InPawn->GetComponent(USpringArmComponent::StaticClass());
+			USpringArmComponent* SpringArm = Cast<USpringArmComponent>(SpringArmComp);
+			if (SpringArm)
+			{
+				// SpringArm의 자식 컴포넌트 중에서 CameraComponent 찾기
+				const TArray<USceneComponent*>& Children = SpringArm->GetAttachChildren();
+				for (USceneComponent* Child : Children)
+				{
+					CameraComp = Cast<UCameraComponent>(Child);
+					if (CameraComp)
+					{
+						break;
+					}
+				}
+			}
+
+			// SpringArm을 찾지 못했거나 자식에 CameraComponent가 없으면 Pawn에서 직접 찾기
+			if (!CameraComp)
+			{
+				UActorComponent* CameraActorComp = InPawn->GetComponent(UCameraComponent::StaticClass());
+				CameraComp = Cast<UCameraComponent>(CameraActorComp);
+			}
+
+			// CameraComponent를 찾았으면 PlayerCameraManager에 설정
+			if (CameraComp)
+			{
+				PlayerCameraManager->SetViewCamera(CameraComp);
+				UE_LOG("[info] PlayerController: Pawn의 CameraComponent를 PlayerCameraManager에 설정했습니다.");
+			}
+		}
 	}
 }
 

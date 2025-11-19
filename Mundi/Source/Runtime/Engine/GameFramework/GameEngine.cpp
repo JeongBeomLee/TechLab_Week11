@@ -4,8 +4,9 @@
 #include "SelectionManager.h"
 #include "FViewport.h"
 #include "PlayerCameraManager.h"
-#include <ObjManager.h>
 #include "FAudioDevice.h"
+#include "PlayerController.h"
+#include <ObjManager.h>
 #include <sol/sol.hpp>
 
 float UGameEngine::ClientWidth = 1024.0f;
@@ -244,7 +245,13 @@ void UGameEngine::Render()
 
     if (GWorld)
     {
-        APlayerCameraManager* PlayerCameraManager = GWorld->GetPlayerCameraManager();
+        // PlayerController를 통해 PlayerCameraManager에 접근
+        APlayerCameraManager* PlayerCameraManager = nullptr;
+        if (APlayerController* PlayerController = GWorld->GetPlayerController())
+        {
+            PlayerCameraManager = PlayerController->GetPlayerCameraManager();
+        }
+
         if (PlayerCameraManager)
         {
             PlayerCameraManager->CacheViewport(GameViewport.get());

@@ -64,24 +64,8 @@ void APlayerCameraManager::BeginPlay()
 	}
 }
 
-// 월드에 또 다른 APlayerCameraManager 가 있을 때만 삭제 가능
 void APlayerCameraManager::Destroy()
 {
-	// 교체할 수 있으면 해당 매니저로 교체 후 삭제 허용
-	TArray<APlayerCameraManager*> PlayerCameraManagers = GetWorld()->FindActors<APlayerCameraManager>();
-	if (1 < PlayerCameraManagers.Num())
-	{
-		for (APlayerCameraManager* PlayerCameraManager : PlayerCameraManagers)
-		{
-			if (this != PlayerCameraManager)
-			{
-				GetWorld()->SetPlayerCameraManager(PlayerCameraManager);
-				Super::Destroy();
-				return;
-			}
-		}
-	}
-
 	UE_LOG("[warning] PlayerCameraManager는 삭제할 수 없습니다. (새로운 매니저를 만들고 삭제하면 가능)");
 }
 
